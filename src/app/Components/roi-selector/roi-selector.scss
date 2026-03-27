@@ -1,0 +1,98 @@
+$accent: #6e8efb;
+$handle-size: 14px;
+
+:host {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.roi-overlay {
+  position: absolute;
+  inset: 0;
+}
+
+// ── Dimming outside ROI ──────────────────────────────────────────────
+
+.roi-dim {
+  position: absolute;
+  background: rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+.roi-dim-top    { top: 0; left: 0; right: 0; }
+.roi-dim-bottom { left: 0; right: 0; bottom: 0; }
+.roi-dim-left   { left: 0; }
+.roi-dim-right  { right: 0; }
+
+// ── ROI box ──────────────────────────────────────────────────────────
+
+.roi-box {
+  position: absolute;
+  border: 2px solid $accent;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+// ── Corner handles ───────────────────────────────────────────────────
+
+.roi-handle {
+  position: absolute;
+  width: $handle-size;
+  height: $handle-size;
+  background: $accent;
+  border: 2px solid white;
+  border-radius: 3px;
+  pointer-events: all;
+  cursor: nwse-resize;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  transition: transform 0.1s ease;
+  z-index: 2;
+
+  &:hover {
+    transform: scale(1.2);
+  }
+}
+
+.roi-handle-tl {
+  top: -$handle-size / 2;
+  left: -$handle-size / 2;
+  cursor: nwse-resize;
+}
+
+.roi-handle-tr {
+  top: -$handle-size / 2;
+  right: -$handle-size / 2;
+  cursor: nesw-resize;
+}
+
+.roi-handle-bl {
+  bottom: -$handle-size / 2;
+  left: -$handle-size / 2;
+  cursor: nesw-resize;
+}
+
+.roi-handle-br {
+  bottom: -$handle-size / 2;
+  right: -$handle-size / 2;
+  cursor: nwse-resize;
+}
+
+// ── Label ────────────────────────────────────────────────────────────
+
+.roi-label {
+  position: absolute;
+  bottom: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.7);
+  background: rgba(0, 0, 0, 0.6);
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+  pointer-events: none;
+}

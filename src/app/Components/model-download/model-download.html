@@ -1,0 +1,88 @@
+<div class="backdrop">
+  <div class="dialog">
+    <div class="dialog-icon-ring">
+      @if (models.anyDownloading) {
+      <mat-icon class="dialog-icon icon-downloading spin-icon">sync</mat-icon>
+      } @else if (models.allReady) {
+      <mat-icon class="dialog-icon icon-ready">check_circle</mat-icon>
+      } @else if (models.anyError) {
+      <mat-icon class="dialog-icon icon-error">error_outline</mat-icon>
+      } @else {
+      <mat-icon class="dialog-icon icon-missing">download</mat-icon>
+      }
+    </div>
+
+    @if (models.allReady) {
+    <h2 class="dialog-title">Ready</h2>
+    <p class="dialog-sub">All models are available.</p>
+    } @else if (models.anyDownloading) {
+    <h2 class="dialog-title">Downloading Models</h2>
+    <p class="dialog-sub">Please wait while the models are downloaded.</p>
+    } @else {
+    <h2 class="dialog-title">Models Required</h2>
+    <p class="dialog-sub">
+      The classification models need to be downloaded before first use. This is
+      a one-time setup.
+    </p>
+    }
+
+    <!-- Model list -->
+    <ul class="model-list">
+      @for (m of models.models; track m.filename) {
+      <li
+        class="model-item"
+        [class.is-ready]="m.status === 'ready'"
+        [class.is-error]="m.status === 'error'"
+      >
+        <div class="model-header">
+          <mat-icon class="model-status-icon">
+            @switch (m.status) { @case ('ready') { check_circle } @case
+            ('downloading') { sync } @case ('error') { error_outline } @case
+            ('missing') { cloud_download } @default { hourglass_empty } }
+          </mat-icon>
+          <span class="model-name">{{ m.name }}</span>
+          @if (m.status === 'ready') {
+          <span class="model-badge badge-ready">ready</span>
+          } @if (m.status === 'error') {
+          <span class="model-badge badge-error">failed</span>
+          }
+        </div>
+
+        @if (m.status === 'downloading') {
+        <div class="model-progress">
+          <div class="progress-track">
+            <div
+              class="progress-fill"
+              [style.width.%]="m.progress.fraction * 100"
+            ></div>
+          </div>
+          <div class="progress-stats">
+            <span>{{ models.formatBytes(m.progress.downloaded) }}</span>
+            @if (m.progress.total) {
+            <span>{{ (m.progress.fraction * 100) | number: '1.0-0' }}%</span>
+            }
+          </div>
+        </div>
+        } @if (m.status === 'error' && m.error) {
+        <p class="model-error">{{ m.error }}</p>
+        }
+      </li>
+      }
+    </ul>
+
+    <!-- Actions -->
+    <div class="dialog-actions">
+      @if (models.anyMissing && !models.anyDownloading) {
+      <button class="btn-download" (click)="startDownload()">
+        <mat-icon>cloud_download</mat-icon>
+        Download All
+      </button>
+      } @if (models.anyError && !models.anyDownloading) {
+      <button class="btn-download" (click)="retry()">
+        <mat-icon>refresh</mat-icon>
+        Retry Failed
+      </button>
+      }
+    </div>
+  </div>
+</div>

@@ -1,0 +1,56 @@
+@if (enabled && displayRoi) {
+<div class="roi-overlay">
+  <!-- Dimming outside ROI (4 rects) -->
+  <div class="roi-dim roi-dim-top" [style.height.px]="displayRoi.y"></div>
+  <div
+    class="roi-dim roi-dim-bottom"
+    [style.top.px]="displayRoi.y + displayRoi.height"
+    [style.height.px]="displayHeight - displayRoi.y - displayRoi.height"
+  ></div>
+  <div
+    class="roi-dim roi-dim-left"
+    [style.top.px]="displayRoi.y"
+    [style.height.px]="displayRoi.height"
+    [style.width.px]="displayRoi.x"
+  ></div>
+  <div
+    class="roi-dim roi-dim-right"
+    [style.top.px]="displayRoi.y"
+    [style.height.px]="displayRoi.height"
+    [style.left.px]="displayRoi.x + displayRoi.width"
+    [style.width.px]="displayWidth - displayRoi.x - displayRoi.width"
+  ></div>
+
+  <!-- ROI border -->
+  <div
+    class="roi-box"
+    [style.left.px]="displayRoi.x"
+    [style.top.px]="displayRoi.y"
+    [style.width.px]="displayRoi.width"
+    [style.height.px]="displayRoi.height"
+  >
+    <!-- Corner handles -->
+    <div
+      class="roi-handle roi-handle-tl"
+      (mousedown)="onCornerDown($event, 'tl')"
+    ></div>
+    <div
+      class="roi-handle roi-handle-tr"
+      (mousedown)="onCornerDown($event, 'tr')"
+    ></div>
+    <div
+      class="roi-handle roi-handle-bl"
+      (mousedown)="onCornerDown($event, 'bl')"
+    ></div>
+    <div
+      class="roi-handle roi-handle-br"
+      (mousedown)="onCornerDown($event, 'br')"
+    ></div>
+
+    <!-- Dimensions label -->
+    <span class="roi-label">
+      {{ roi!.width | number:'1.0-0' }}×{{ roi!.height | number:'1.0-0' }}
+    </span>
+  </div>
+</div>
+}

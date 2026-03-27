@@ -1,0 +1,33 @@
+[package]
+name = "palpebrallesionsclassifier"
+version = "0.1.0"
+description = "A Tauri App"
+authors = ["you"]
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "palpebrallesionsclassifier_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+ort = { version = "2.0.0-rc.12", features = ["cuda"] }
+reqwest = { version = "0.12", features = ["stream"] }
+futures-util = "0.3"
+image = "0.25"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = "1.50.0"
+tauri-plugin-fs = "2.4.5"
+base64 = "0.22.1"
+percent-encoding = "2.3.2"
+urlencoding = "2.1.3"

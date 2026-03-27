@@ -1,0 +1,211 @@
+<div class="editor-shell" [class.is-drag-over]="isDragOver">
+  <!-- Drag overlay -->
+  @if (isDragOver) {
+  <div class="drop-overlay">
+    <mat-icon class="drop-icon">cloud_upload</mat-icon>
+    <span class="drop-text">Drop images or videos</span>
+  </div>
+  }
+
+  <!-- ── Header ──────────────────────────────────────────────────── -->
+  <header class="editor-header">
+    <div class="header-left">
+      <span class="header-eyebrow">
+        <span class="eyebrow-dot"></span>
+        Palpebral Lesion Classifier
+      </span>
+    </div>
+    <div class="header-right">
+      @if (mode) {
+      <span class="mode-badge">{{ modeLabel }}</span>
+      }
+      <button
+        class="btn-run"
+        [disabled]="!canRun"
+        (click)="runInference()"
+        matTooltip="Run classification"
+      >
+        @if (isProcessing) {
+        <mat-icon class="spin-icon">autorenew</mat-icon>
+        } @else {
+        <mat-icon>play_arrow</mat-icon>
+        } {{ isProcessing ? 'Analyzing…' : 'Classify' }}
+      </button>
+      @if (imagePath || videoPath) {
+      <button class="btn-clear" (click)="clearAll()" matTooltip="Clear all">
+        <mat-icon>delete_sweep</mat-icon>
+      </button>
+      }
+    </div>
+  </header>
+
+  <!-- ── Split panes ─────────────────────────────────────────────── -->
+  <div class="panes">
+    <!-- ── Image pane (left) ─────────────────────────────────────── -->
+    <div class="pane" #imagePane>
+      <div class="pane-label">Image</div>
+
+      @if (imagePath && imageSrc) {
+      <div class="pane-content">
+        <div class="media-container">
+          <div class="media-wrapper">
+            <img
+              #imageEl
+              [src]="imageSrc"
+              [alt]="basename(imagePath)"
+              class="media-element"
+              (load)="onImageLoad()"
+            />
+            <app-roi-selector
+              [contentWidth]="imageNaturalWidth"
+              [contentHeight]="imageNaturalHeight"
+              [displayWidth]="imageDisplayWidth"
+              [displayHeight]="imageDisplayHeight"
+              [roi]="imageRoi"
+              (roiChange)="onImageRoiChange($event)"
+            ></app-roi-selector>
+          </div>
+        </div>
+        <div class="pane-footer">
+          <span class="pane-filename">{{ basename(imagePath) }}</span>
+          <span class="pane-dims"
+            >{{ imageNaturalWidth }}×{{ imageNaturalHeight }}</span
+          >
+          <button
+            class="pane-clear"
+            (click)="clearImage()"
+            matTooltip="Remove image"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      </div>
+      } @else {
+      <div class="pane-empty">
+        <div class="pane-icon-ring">
+          <mat-icon class="pane-icon">photo_camera</mat-icon>
+        </div>
+        <span class="pane-empty-label">Drop an image</span>
+        <span class="pane-empty-hint">PNG, JPG, BMP, TIFF</span>
+      </div>
+      }
+    </div>
+
+    <!-- ── Video pane (right) ────────────────────────────────────── -->
+    <div class="pane" #videoPane>
+      <div class="pane-label">Video</div>
+
+      @if (videoPath && videoSrc) {
+      <div class="pane-content">
+        <div class="media-container">
+          <div class="media-wrapper">
+            <video
+              #videoEl
+              crossorigin="anonymous"
+              [src]="videoSrc"
+              class="media-element"
+              (loadedmetadata)="onVideoLoaded()"
+              (timeupdate)="onVideoTimeUpdate()"
+              (ended)="isPlaying = false"
+              playsinline
+              muted
+            ></video>
+            <app-roi-selector
+              [contentWidth]="videoNaturalWidth"
+              [contentHeight]="videoNaturalHeight"
+              [displayWidth]="videoDisplayWidth"
+              [displayHeight]="videoDisplayHeight"
+              [roi]="videoRoi"
+              (roiChange)="onVideoRoiChange($event)"
+            ></app-roi-selector>
+          </div>
+        </div>
+
+        <!-- Video controls -->
+        <div class="video-controls">
+          <button class="vc-btn" (click)="togglePlay()">
+            <mat-icon>{{ isPlaying ? 'pause' : 'play_arrow' }}</mat-icon>
+          </button>
+          <input
+            type="range"
+            class="vc-scrubber"
+            min="0"
+            [max]="duration"
+            step="0.01"
+            [value]="currentTime"
+            (input)="onSeek($event)"
+          />
+          <span class="vc-time">
+            {{ formatTime(currentTime) }} / {{ formatTime(duration) }}
+          </span>
+        </div>
+
+        <div class="pane-footer">
+          <span class="pane-filename">{{ basename(videoPath) }}</span>
+          <span class="pane-dims"
+            >{{ videoNaturalWidth }}×{{ videoNaturalHeight }}</span
+          >
+          <button
+            class="pane-clear"
+            (click)="clearVideo()"
+            matTooltip="Remove video"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      </div>
+      } @else {
+      <div class="pane-empty">
+        <div class="pane-icon-ring">
+          <mat-icon class="pane-icon">videocam</mat-icon>
+        </div>
+        <span class="pane-empty-label">Drop a video</span>
+        <span class="pane-empty-hint">MP4, AVI, MOV, MKV</span>
+      </div>
+      }
+    </div>
+  </div>
+
+  <!-- ── Result bar ──────────────────────────────────────────────── -->
+  <div class="result-bar">
+    @if (isProcessing) {
+    <div class="result-processing">
+      <mat-icon class="spin-icon">autorenew</mat-icon>
+      <span>Analyzing…</span>
+    </div>
+    } @else if (error) {
+    <div class="result-error">
+      <mat-icon class="result-error-icon">error_outline</mat-icon>
+      <span>{{ error }}</span>
+    </div>
+    } @else if (probability !== null) {
+    <div
+      class="result-card"
+      [class.is-malignant]="probability >= 0.5"
+      [class.is-benign]="probability < 0.5"
+    >
+      <mat-icon class="result-icon"
+        >{{ probability >= 0.5 ? 'warning' : 'check_circle' }}</mat-icon
+      >
+      <span class="result-label"
+        >{{ probability >= 0.5 ? 'Suspicious for malignancy' : 'Likely benign'
+        }}</span
+      >
+      <div class="result-probability-bar">
+        <div
+          class="result-probability-fill"
+          [style.width.%]="probability * 100"
+        ></div>
+        <span class="result-probability-mid"></span>
+      </div>
+      <span class="result-value">P = {{ probability | number: '1.3-3' }}</span>
+      <span class="result-mode">{{ modeLabel }}</span>
+    </div>
+    } @else {
+    <div class="result-empty">
+      <mat-icon>science</mat-icon>
+      <span>Drop files and click Classify</span>
+    </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,7 @@
+<div class="app-shell">
+  @if (showModelDownload) {
+    <app-model-download (completed)="onModelsReady()"></app-model-download>
+  }
+
+  <app-editor></app-editor>
+</div>
