@@ -35,19 +35,19 @@
           },
           "configurations": {
             "production": {
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
                 },
-                {
-                  "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
-                  "maximumError": "8kB"
+                "fonts": {
+                  "inline": false
                 }
-              ],
-              "outputHashing": "all"
+              },
+              "outputHashing": "none",
+              "extractLicenses": false,
+              "sourceMap": false
             },
             "development": {
               "optimization": false,

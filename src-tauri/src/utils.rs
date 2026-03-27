@@ -1,5 +1,4 @@
 use base64::{engine::general_purpose, Engine as _};
-use image::DynamicImage;
 use std::io::Cursor;
 
 #[tauri::command]

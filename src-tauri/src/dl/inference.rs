@@ -6,7 +6,6 @@ use ort::{
 };
 use std::sync::{Mutex, OnceLock};
 use std::time::Instant;
-use tauri::Manager;
 
 const IMAGE_INPUT_SIZE: u32 = 518;
 const VIDEO_INPUT_SIZE: u32 = 224;

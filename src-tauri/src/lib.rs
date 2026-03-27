@@ -1,14 +1,7 @@
-use tauri::http::Response;
-use tauri_plugin_fs::FsExt; // <--- This is the magic line
+use tauri_plugin_fs::FsExt;
 pub mod dl;
 pub mod utils;
 
-use std::fs;
-use std::fs::File;
-use std::io::{Read, Seek, SeekFrom};
-use tauri::http::header::{ACCEPT_RANGES, CONTENT_LENGTH, CONTENT_RANGE, CONTENT_TYPE, RANGE};
-use tauri::Manager;
-use urlencoding::decode; // Ensure you have this or use percent-encoding crate
 #[tauri::command]
 async fn allow_dropped_path(app: tauri::AppHandle, path: std::path::PathBuf) -> Result<(), String> {
     // Instead of just the file, allow the directory and all its contents (*)
